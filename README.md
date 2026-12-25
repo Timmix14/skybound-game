@@ -2,6 +2,16 @@
 
 Ein 3D-Browsergame mit schwebenden Inseln, Kristallshop und rollenden Gegnern.
 
+## Endloslauf
+
+Der Endloslauf startet standardmäßig. Die Figur rennt automatisch und die Strecke wird laufend erweitert. Die Distanz und dein Rekord stehen rechts unten.
+
+In der Pause kannst du den Lauf beenden und die gesammelten Kristalle behalten. Verlierst du alle Herzen, werden die Kristalle der laufenden Runde wie bisher abgezogen.
+
+Im Startmenü lässt sich zu den festen Inselpfaden wechseln.
+
+Am Computer steuerst du im Endloslauf mit A und D oder den Pfeiltasten die Spur. Die Leertaste springt, S löst einen Spurt aus oder lässt die Figur schneller fallen.
+
 ## Lokal spielen
 
 `index.html` in einem Browser mit WebGL öffnen. Es werden keine externen Bibliotheken benötigt.
