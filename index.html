@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Skybound · Inselpfad</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#85c9e6;font-family:system-ui,-apple-system,sans-serif;color:#f5fbff}canvas{display:block;width:100%;height:100%;outline:none;background:linear-gradient(#172d59 0%,#548eb5 40%,#a7dce5 72%,#e0eaca 100%)}button{font:inherit;cursor:pointer;color:inherit}#hud{position:absolute;inset:0;pointer-events:none;padding:22px;display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 2px 8px #18314b88}.top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:900;letter-spacing:.18em;font-size:15px}.sub{font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.8;margin-top:3px}.panel{background:#102b48a8;border:1px solid #d5faff44;border-radius:16px;padding:12px 16px;backdrop-filter:blur(12px)}.stats{display:flex;gap:14px;align-items:center;font-weight:750}.gem{color:#7ef9ed}.bar{height:5px;border-radius:8px;background:#d8f8ff38;overflow:hidden;margin-top:8px}.fill{height:100%;background:#76f6df;border-radius:8px;width:0%}#progress{width:180px}.small{font-size:12px;opacity:.85}#actions{pointer-events:auto;display:flex;gap:8px}.icon{border:1px solid #d5faff55;background:#102b48a8;border-radius:12px;padding:9px 13px;font-weight:700}.bottom{align-items:flex-end}#toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#102b48db;border:1px solid #b9fff177;border-radius:30px;padding:10px 20px;font-weight:700;opacity:0;transition:opacity .2s;white-space:nowrap}#overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#112747a8,#17365033);padding:20px}#overlay[hidden]{display:none}.card{width:min(510px,100%);border:1px solid #d1f6ff66;border-radius:27px;background:linear-gradient(145deg,#132c49ed,#1b4557e8);padding:clamp(24px,5vw,42px);box-shadow:0 24px 80px #09233755;backdrop-filter:blur(20px)}.eyebrow{font-weight:800;letter-spacing:.22em;font-size:11px;color:#8ef8dd}h1{font-size:clamp(42px,8vw,72px);line-height:1;margin:12px 0 8px;letter-spacing:-.065em}h2{font-size:34px;margin:12px 0}p{line-height:1.55;color:#d4e7ef;margin:12px 0 20px}.keys{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:13px;margin:20px 0 24px;color:#d3e6ee}kbd{display:inline-block;background:#ffffff20;border:1px solid #ffffff3b;border-radius:5px;padding:3px 6px;font:700 11px system-ui;margin-right:4px}.primary{border:0;border-radius:13px;background:#82f4d5;color:#103a40;font-weight:850;padding:14px 22px;width:100%;font-size:16px}.secondary{border:1px solid #ffffff44;background:transparent;border-radius:13px;padding:11px 20px;width:100%;margin-top:9px}.touch{display:none;position:absolute;bottom:15px;left:15px;right:15px;justify-content:space-between;align-items:flex-end;pointer-events:none}.pad,.touchright{display:grid;gap:5px;pointer-events:auto}.pad{grid-template-columns:repeat(3,46px)}.touch button{width:46px;height:46px;border:1px solid #c5f7ff77;background:#143953a8;border-radius:13px;font-weight:800;touch-action:none}.touchright{grid-template-columns:repeat(2,56px)}.touchright button{width:56px;height:56px;font-size:12px}#error{position:absolute;inset:0;display:grid;place-items:center;background:#142d46;padding:30px;text-align:center}#error[hidden]{display:none}@media(pointer:coarse){.touch.active{display:flex}#hint{display:none}#hud{padding:12px}.panel{padding:8px 10px}#progress{width:110px}}@media(max-width:550px){#hud{padding:12px}.stats{gap:7px}.brand{font-size:12px}.bottom .panel{font-size:11px}#progress{width:110px}}
+.hearts{display:flex;gap:4px;font-size:23px;line-height:1.2;color:#ff7187;margin-bottom:6px}.hearts .empty{color:#738b9b}.shopveil{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#10233bc9;padding:16px;backdrop-filter:blur(8px)}.shopveil[hidden]{display:none}.shopcard{width:min(510px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#17334e,#235062);border:1px solid #b5f6e966;border-radius:24px;padding:clamp(20px,4vw,32px);box-shadow:0 20px 70px #10263d88}.shopitem{border:1px solid #c1eaff38;background:#ffffff0b;border-radius:15px;padding:14px;margin:12px 0;display:flex;align-items:center;gap:12px}.shopitem .info{flex:1}.shopitem strong{font-size:17px}.shopitem p{font-size:13px;margin:4px 0 0}.buy{border:0;border-radius:10px;background:#82f4d5;color:#103a40;font-weight:800;padding:10px;white-space:nowrap}.buy:disabled{opacity:.48;cursor:default}.shophead{display:flex;justify-content:space-between;align-items:center;gap:8px}.shophead h2{margin:8px 0}.wallet{color:#8ef8dd;font-weight:800}.shopnote{font-size:12px;margin:8px 0;color:#d4e7ef}#shopOpenTitle{margin-top:9px}#toast{pointer-events:none;z-index:2}#overlay{z-index:3}.touchright{grid-template-columns:repeat(3,52px)}.touchright button{width:52px;height:52px}#actions .icon{padding:9px 10px}
+</style></head>
+<body>
+<canvas id="scene" aria-label="Dreidimensionale Spielwelt"></canvas>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">SKYBOUND</div><div class="sub" id="world">01 · Morgenriff</div></div><div id="actions"><button class="icon" id="sound" title="Sound umschalten">♪ An</button><button class="icon" id="pause" title="Pause">Ⅱ</button></div></div><div class="bottom"><div class="panel"><div class="stats"><span class="gem">◆</span><span id="count">0 / 5</span></div><div class="small" id="objective">Kristalle sammeln</div></div><div class="panel" id="progress"><div class="small" id="distance">Insel 1 / 9</div><div class="bar"><div class="fill" id="fill"></div></div></div></div></div>
+<div id="toast"></div>
+<div id="overlay"><div class="card"><div class="eyebrow" id="eyebrow">3D · ABENTEUER</div><h1 id="heading">Skybound</h1><p id="description">Erkunde schwebende Inseln, sammle Lichtkristalle und erreiche das Portal am Ende jedes Inselpfads.</p><div class="keys" id="keys"><div><kbd>W A S D</kbd> Laufen</div><div><kbd>Leertaste</kbd> Springen</div><div><kbd>Shift</kbd> Spurt</div><div><kbd>Esc</kbd> Pause</div></div><button class="primary" id="start">Spiel starten</button><button class="secondary" id="restart" hidden>Neu starten</button></div></div>
+<div class="touch" id="touch"><div class="pad"><span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div class="touchright"><button data-key="Space">Sprung</button><button data-key="ShiftLeft">Spurt</button><button data-key="KeyJ">Jet</button></div></div>
+<div class="shopveil" id="shop" hidden><div class="shopcard" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+<div class="eyebrow">AUSRÜSTUNG</div><div class="shophead"><h2 id="shopTitle">Kristallshop</h2><span class="wallet">◆ <span id="shopWallet">0</span></span></div>
+<div class="shopitem"><div class="info"><strong>👟 Sprungschuhe</strong><p>Springe dauerhaft etwas höher.</p></div><button class="buy" id="buyShoes">◆ 16</button></div>
+<div class="shopitem"><div class="info"><strong>🚀 Jetpack</strong><p>Eine Ladung gibt dir in der Luft einen kurzen Schub. Taste J oder Jet antippen.</p><div class="shopnote" id="charges">Ladungen 0</div></div><button class="buy" id="buyCharge">◆ 3</button></div>
+<div class="shopnote">Jeder Kristall gibt 1 Guthaben. Beim Tod gehen alle Kristalle der laufenden Runde verloren. Hast du sie schon ausgegeben, kann dein Guthaben ins Minus gehen.</div>
+<button class="primary" id="shopClose">Schließen</button></div></div>
+<div id="error" hidden>WebGL ist nicht verfügbar. Bitte öffne das Spiel in einem Browser mit aktivierter Grafikbeschleunigung.</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('scene');
+function addButton(parent,id,label,cls){let el=document.createElement('button');el.id=id;el.className=cls;el.textContent=label;parent.appendChild(el);return el}
+addButton($('actions'),'shopOpen','◆ Shop','icon');
+addButton($('start').parentElement,'shopOpenTitle','Kristallshop','secondary');
+addButton($('actions'),'walletHud','◆ 0','icon wallet').tabIndex=-1;
+$('walletHud').style.pointerEvents='none';
+$('count').closest('.panel').insertAdjacentHTML('afterbegin','<div class="hearts" id="hearts" role="status" aria-label="3 von 3 Herzen"></div>');
+let lives=3,invulnerable=0,knock=0,knockX=0,knockS=0,enemyClock=0,enemies=[];
+function heartsUI(){
+ $('hearts').innerHTML=Array.from({length:3},(_,i)=>'<span class="'+(i>=lives?'empty':'')+'">'+(i<lives?'♥':'♡')+'</span>').join('');
+ $('hearts').setAttribute('aria-label',lives+' von 3 Herzen');
+}
+heartsUI();
+const SAVE_KEY='skybound.crystalShop.v1', SHOE_PRICE=16, CHARGE_PRICE=3;
+let gear={wallet:0,shoes:false,charges:0,pending:0};
+try{let saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(saved){
+ gear.wallet=Math.floor(Number(saved.wallet)||0);gear.shoes=saved.shoes===true;
+ gear.charges=Math.max(0,Math.floor(Number(saved.charges)||0));
+ gear.pending=Math.max(0,Math.floor(Number(saved.pending)||0));
+ // A reload ends the unfinished round.
+ gear.wallet-=gear.pending;gear.pending=0;
+}}catch(e){}
+function saveGear(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(gear))}catch(e){}}
+saveGear();
+function loseRoundCrystals(){
+ gear.wallet-=gear.pending;gear.pending=0;saveGear();gearUI();
+}
+function gearUI(){
+ $('walletHud').textContent='◆ '+gear.wallet;
+ $('shopWallet').textContent=gear.wallet;
+ $('charges').textContent='Ladungen '+gear.charges;
+ $('buyShoes').disabled=gear.shoes||gear.wallet<SHOE_PRICE;
+ $('buyShoes').textContent=gear.shoes?'Im Besitz':'◆ '+SHOE_PRICE;
+ $('buyCharge').disabled=gear.wallet<CHARGE_PRICE;
+}
+let shopReturn='title',jet=0;
+function openShop(){
+ if(mode==='shop')return;
+ shopReturn=mode;mode='shop';keys={};$('shop').hidden=false;
+ $('touch').classList.remove('active');gearUI();$('shopClose').focus();
+}
+function closeShop(){
+ if(mode!=='shop')return;
+ mode=shopReturn;$('shop').hidden=true;keys={};
+ if(mode==='playing')$('touch').classList.add('active');
+}
+$('shopOpen').onclick=openShop;$('shopOpenTitle').onclick=openShop;$('shopClose').onclick=closeShop;
+$('buyShoes').onclick=()=>{if(!gear.shoes&&gear.wallet>=SHOE_PRICE){gear.wallet-=SHOE_PRICE;gear.shoes=true;saveGear();gearUI();sound(780,.2)}};
+$('buyCharge').onclick=()=>{if(gear.wallet>=CHARGE_PRICE){gear.wallet-=CHARGE_PRICE;gear.charges++;saveGear();gearUI();sound(680,.16)}};
+gearUI();
+let jetHint=document.createElement('div');jetHint.innerHTML='<kbd>J</kbd> Jetpack · <kbd>B</kbd> Shop';$('keys').appendChild(jetHint);
+const gl=canvas.getContext('webgl',{antialias:true,alpha:true});
+if(!gl){$('error').hidden=false;throw Error('WebGL unavailable')}
+const vs=`attribute vec3 p;attribute vec3 n;attribute vec3 c;
+uniform mat4 model;uniform mat4 vp;uniform vec3 tint;uniform vec3 eye;
+varying vec3 col;varying float fog;
+void main(){vec4 w=model*vec4(p,1.0);vec3 normal=normalize(mat3(model)*n);float light=0.48+0.52*max(dot(normal,normalize(vec3(-0.45,0.9,0.35))),0.0);col=c*tint*light;fog=distance(w.xyz,eye);gl_Position=vp*w;}`;
+const fs=`precision mediump float;varying vec3 col;varying float fog;
+void main(){float f=smoothstep(30.0,95.0,fog)*0.82;gl_FragColor=vec4(mix(col,vec3(0.65,0.83,0.87),f),1.0);}`;
+// Shader fog is applied to RGB.
+const frag=fs.replace('mix(col,vec3(0.65,0.83,0.87),f),1.0','mix(col,vec3(0.65,0.83,0.87),f),1.0');
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+let program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+const attr=['p','n','c'].map(k=>gl.getAttribLocation(program,k)), U=Object.fromEntries(['model','vp','tint','eye'].map(k=>[k,gl.getUniformLocation(program,k)]));
+const V=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]), mul=(a,s)=>a.map(x=>x*s), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>mul(a,1/(Math.hypot(...a)||1)), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+function identity(){return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]}
+function mm(a,b){let r=Array(16).fill(0);for(let c=0;c<4;c++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)r[c*4+i]+=a[k*4+i]*b[c*4+k];return r}
+function model(x,y,z,sx=1,sy=1,sz=1,a=0){let c=Math.cos(a),s=Math.sin(a);return [c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,x,y,z,1]}
+function perspective(f,aspect,n,far){let t=1/Math.tan(f/2);return [t/aspect,0,0,0,0,t,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
+function look(eye,at){let z=norm(sub(eye,at)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
+function rgb(h){let v=parseInt(h.replace('#',''),16);return [(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]}
+class Builder{
+ constructor(){this.d=[]}
+ tri(a,b,c,color){let n=norm(cross(sub(b,a),sub(c,a))), col=typeof color==='string'?rgb(color):color;for(let p of [a,b,c])this.d.push(...p,...n,...col)}
+ quad(a,b,c,d,col){this.tri(a,b,c,col);this.tri(a,c,d,col)}
+ mesh(){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.d),gl.STATIC_DRAW);return {b,n:this.d.length/9}}
+}
+function draw(mesh,m=identity(),t=[1,1,1]){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);attr.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});gl.uniformMatrix4fv(U.model,false,m);gl.uniform3fv(U.tint,t);gl.drawArrays(gl.TRIANGLES,0,mesh.n)}
+function box(b,x,y,z,sx,sy,sz,col){let a=[x-sx/2,y-sy/2,z-sz/2],d=[x+sx/2,y+sy/2,z+sz/2],p=[[a[0],a[1],a[2]],[d[0],a[1],a[2]],[d[0],d[1],a[2]],[a[0],d[1],a[2]],[a[0],a[1],d[2]],[d[0],a[1],d[2]],[d[0],d[1],d[2]],[a[0],d[1],d[2]]];for(let q of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]])b.quad(...q.map(i=>p[i]),col)}
+function gem(b,x,y,z,r,h,col){let top=[x,y+h/2,z],bot=[x,y-h/2,z];for(let i=0;i<5;i++){let pt=j=>[x+r*Math.cos(j*2*Math.PI/5),y+h*.08,z+r*Math.sin(j*2*Math.PI/5)];b.tri(top,pt(i+1),pt(i),col);b.tri(bot,pt(i),pt(i+1),col)}}
+function ring(b,r,t,col){for(let i=0;i<32;i++)for(let j=0;j<6;j++){let p=(a,d)=>{let u=a*2*Math.PI/32,v=d*2*Math.PI/6;return [(r+t*Math.cos(v))*Math.cos(u),(r+t*Math.cos(v))*Math.sin(u),t*Math.sin(v)]};b.quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),col)}}
+let b=new Builder();gem(b,0,0,0,.32,1.05,'#75ffe0');let crystal=b.mesh();
+b=new Builder();ring(b,1.35,.13,'#8bf7de');let portal=b.mesh();
+b=new Builder();ring(b,.8,.025,'#c7fff0');let inner=b.mesh();
+b=new Builder();box(b,0,0,0,1,1,1,'#ffffff');let cube=b.mesh();
+b=new Builder();gem(b,0,0,0,1,2,'#ffffff');let diamond=b.mesh();
+b=new Builder();
+for(let lat=0;lat<10;lat++)for(let lon=0;lon<16;lon++){
+ let pt=(a,d)=>{let v=a*Math.PI/10,u=d*Math.PI*2/16;return [.48*Math.sin(v)*Math.cos(u),.48*Math.cos(v),.48*Math.sin(v)*Math.sin(u)]};
+ let color=(lat===4||lat===5)?'#613e83':(lon%4===0?'#ffc078':'#e97543');
+ b.quad(pt(lat,lon),pt(lat,lon+1),pt(lat+1,lon+1),pt(lat+1,lon),color);
+}
+let rollerMesh=b.mesh();
+b=new Builder();box(b,0,.68,0,.48,.55,.35,'#f0ab54');box(b,0,1.12,-.04,.59,.48,.52,'#f6dfaa');box(b,0,1.15,-.31,.45,.22,.07,'#254a60');box(b,0,.7,.25,.37,.45,.19,'#537e8b');
+for(let s of [-1,1]){box(b,s*.15,.27,0,.19,.47,.23,'#3b6276');box(b,s*.15,.08,-.055,.21,.16,.34,'#26475b');box(b,s*.34,.68,0,.17,.46,.22,'#edb75f');box(b,s*.34,.43,0,.17,.15,.19,'#e7d4a0')}let hero=b.mesh();
+b=new Builder();for(let s of [-1,1])box(b,s*.15,.055,-.075,.25,.11,.41,'#77f6df');let shoesMesh=b.mesh();
+b=new Builder();for(let s of [-1,1]){box(b,s*.23,.73,.29,.17,.45,.21,'#789ab1');box(b,s*.23,.49,.29,.19,.09,.22,'#f4bd6d')}let packMesh=b.mesh();
+let seed=1;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const levels=['Morgenriff','Wolkenbogen','Polarlicht','Sonnenklippen','Himmelskrone'];
+const ISLAND_COUNT=16, REQUIRED_GEMS=10, LAST_ISLAND=ISLAND_COUNT-1;
+let level=0,islands=[],gems=[],terrain,scenery,player,keys={},mode='title',time=0,last=0,toastUntil=0,muted=false,audioCtx,checkpoint=0,got=0,camX=0,camS=0,camY=0,jumpBuf=0,coyote=0,dash=0,cool=0,noticeTimer,portalWarn=0;
+function sound(freq=440,dur=.1,type='sine'){if(muted)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').style.opacity=0,1800)}
+function islandMesh(b,I,i){let {x,s,y,w,l}=I,z=-s;let coords=[[-.78,-1],[.78,-1],[1,-.72],[1,.72],[.78,1],[-.78,1],[-1,.72],[-1,-.72]];
+let top=coords.map(([a,c])=>[x+a*w,y,z+c*l]);let rim=coords.map(([a,c])=>[x+a*w*1.025,y-.24,z+c*l*1.025]);let mid=coords.map(([a,c])=>[x+a*w*.78,y-1.6-rand()*.55,z+c*l*.8]);let low=coords.map(([a,c])=>[x+a*w*.32,y-3.1-rand()*1.7,z+c*l*.35]);
+let grass=['#72cfa2','#63c7b1','#86c7d3','#e6ba82','#ad9cdb'][level],side=['#847da1','#737aa0','#687da2','#a47773','#796c9e'][level];
+for(let j=0;j<8;j++){let k=(j+1)%8;b.tri([x,y,z],top[k],top[j],grass);b.quad(top[j],top[k],rim[k],rim[j],'#c0d99b');b.quad(rim[j],rim[k],mid[k],mid[j],side);b.quad(mid[j],mid[k],low[k],low[j],j%2?'#55577f':'#69658c');b.tri(low[j],low[k],[x,y-5.3,z],'#514f78')}
+for(let j=0;j<8;j++){let xx=x+(rand()-.5)*w*1.4,zz=z+(rand()-.5)*l*1.35;if(Math.abs(xx-x)<1.1)continue;let h=.13+rand()*.28;gem(b,xx,y+h*.45,zz,.07+rand()*.06,h,'#a4edbc')}
+if(i>0&&i<LAST_ISLAND){for(let sideSign of [-1,1]){let xx=x+sideSign*(w-.5),zz=z+(rand()-.5)*l;gem(b,xx,y+.28,zz,.22,.85,'#91e6dc');gem(b,xx-sideSign*.25,y+.15,zz+.23,.13,.5,'#b4e5e9')}}
+}
+function build(){
+ if(terrain)gl.deleteBuffer(terrain.b);if(scenery)gl.deleteBuffer(scenery.b);
+ seed=123+level*812;islands=[];gems=[];let b=new Builder(),s=0;
+ for(let i=0;i<ISLAND_COUNT;i++){let x=i===0?0:Math.sin(i*1.48+level*.9)*(1.9+level*.42),y=i===0?0:Math.sin(i*1.16+level)*(.45+level*.12),w=2.6-level*.13+rand()*.35,l=3.0+rand()*.4;if(i===0||i===LAST_ISLAND){w=3.4;l=3.5}if(i>0)s+=islands[i-1].l+l+2.15+level*.23+(i%3)*.10;
+ let I={x,s,y,w,l};islands.push(I);islandMesh(b,I,i);
+ if(i>0&&i<LAST_ISLAND)gems.push({x:x+(rand()-.5)*.8,s,y:y+1.05,taken:false});
+ if(i===3||i===6||i===10||i===13)gems.push({x:x+(i%2?1.3:-1.3),s:s+.5,y:y+1.05,taken:false});
+ }
+ terrain=b.mesh();b=new Builder();
+ for(let i=0;i<220;i++){let x=(rand()-.5)*110,z=12-rand()*(s+25),y=-8-rand()*16;let r=1+rand()*3;gem(b,x,y,z,r,r*.75,['#a0d4db','#8cbdcf','#b0dce0'][i%3])}
+ for(let i=0;i<100;i++){let x=(rand()<.5?-1:1)*(9+rand()*45),z=12-rand()*(s+20),y=-5+rand()*16;let w=1.5+rand()*4;box(b,x,y,z,w,.16+rand()*.3,1+rand()*2,'#d7e9e9');box(b,x+.4,y+.23,z,w*.65,.35,1.1,'#e2eeee')}
+ scenery=b.mesh();
+ enemies=islands.map((I,i)=>i>=2&&i<LAST_ISLAND?{island:I,phase:i*1.73,speed:1.55+level*.13+(i%3)*.10,offset:(i%2?1:-1)*.65}:null).filter(Boolean);
+ lives=3;invulnerable=0;knock=0;enemyClock=0;heartsUI();
+ resetPlayer();got=0;checkpoint=0;updateHUD();
+}
+function resetPlayer(){let I=islands[0];player={x:I.x,s:I.s,y:I.y,vx:0,vs:0,vy:0,ground:true,face:0};camX=I.x;camS=I.s;camY=I.y;dash=0;jet=0;cool=0;coyote=.12;jumpBuf=0;keys={}}
+function updateHUD(){$('world').textContent=String(level+1).padStart(2,'0')+' · '+levels[level];$('count').textContent=got+' / '+REQUIRED_GEMS;$('objective').textContent=got>=REQUIRED_GEMS?'Portal geöffnet':'Kristalle sammeln';$('distance').textContent='Insel '+(checkpoint+1)+' / '+ISLAND_COUNT;$('fill').style.width=(checkpoint/LAST_ISLAND*100)+'%'}
+function respawn(){let I=islands[checkpoint];Object.assign(player,{x:I.x,s:I.s,y:I.y+.05,vx:0,vs:0,vy:0,ground:false});dash=0;jet=0;knock=0;coyote=0;jumpBuf=0;invulnerable=2.2;camX=I.x;camS=I.s;camY=I.y;sound(220,.18);toast('Herz verloren · '+lives+' übrig · 2 Sekunden Schutz')}
+function setOverlay(title,desc,button,kind){mode=kind;$('heading').textContent=title;$('description').textContent=desc;$('start').textContent=button;$('eyebrow').textContent=kind==='pause'?'SPIEL PAUSIERT':kind==='win'?'PFAD GESCHAFFT':kind==='lose'?'RUNDE BEENDET':'ABENTEUER';$('keys').hidden=kind!=='title';$('keys').style.display=kind==='title'?'grid':'none';$('restart').hidden=kind==='title'||kind==='lose';$('overlay').hidden=false;$('touch').classList.remove('active');keys={}}
+function play(){mode='playing';$('overlay').hidden=true;$('touch').classList.add('active');keys={};sound(520,.09)}
+$('start').onclick=()=>{if(mode==='win'){if(level<levels.length-1)level++;else level=0;build()}else if(mode==='lose')build();play()};
+$('restart').onclick=()=>{loseRoundCrystals();build();play()};
+function pause(){if(mode==='playing')setOverlay('Pause','Dein Fortschritt bleibt für diese Runde erhalten.','Weiterspielen','pause');else if(mode==='pause')play()}
+$('pause').onclick=pause;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ Aus':'♪ An';if(!muted)sound(600)};
+const valid=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyJ'];
+function keyDown(k){if(mode!=='playing')return;if(!keys[k]&&k==='Space')jumpBuf=.14;if(!keys[k]&&(k==='ShiftLeft'||k==='ShiftRight')&&cool<=0){dash=.2;cool=1.5;sound(320,.12,'triangle')}
+ if(!keys[k]&&k==='KeyJ'&&jet<=0){
+  if(gear.charges<=0)toast('Jetpack-Ladungen gibt es im Shop');
+  else if(player.ground)toast('Jetpack in der Luft aktivieren');
+  else{gear.charges--;jet=.72;saveGear();gearUI();sound(180,.32,'sawtooth')}
+ }keys[k]=true}
+window.addEventListener('keydown',e=>{
+ if(e.code==='Escape'&&!e.repeat){if(mode==='shop')closeShop();else pause();return}
+ if(e.code==='KeyB'&&!e.repeat&&(mode==='playing'||mode==='pause')){openShop();return}
+ if(mode==='playing'&&valid.includes(e.code)){e.preventDefault();if(!e.repeat)keyDown(e.code)}
+});
+window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={};if(mode==='playing')pause()});
+document.querySelectorAll('[data-key]').forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);keyDown(el.dataset.key)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>keys[el.dataset.key]=false)});
+function rollerPosition(e){
+ let I=e.island,dx=Math.sin(enemyClock*e.speed+e.phase)*(I.w-.65);
+ return {x:I.x+dx,s:I.s+e.offset,y:I.y+.48,spin:-dx/.48};
+}
+function spinMatrix(a){let c=Math.cos(a),s=Math.sin(a);return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]}
+function loseHeart(){
+ lives--;heartsUI();dash=0;jet=0;sound(190,.22,'triangle');
+ if(lives<=0){
+  let lost=gear.pending;loseRoundCrystals();got=0;for(let g of gems)g.taken=false;updateHUD();
+  setOverlay('Keine Herzen mehr','Du hast '+lost+' Kristalle aus dieser Runde verloren. Dein Portalzähler steht wieder auf null. Gekaufte Ausrüstung bleibt erhalten.','Erneut versuchen','lose');return false
+ }
+ return true;
+}
+function hitRoller(p){
+ if(invulnerable>0||!loseHeart())return;
+ invulnerable=1.8;knock=.22;
+ let dx=player.x-p.x,ds=player.s-p.s,d=Math.hypot(dx,ds);
+ knockX=d>.01?dx/d:1;knockS=d>.01?ds/d:0;
+ player.vy=4;player.ground=false;toast('Treffer · '+lives+' Herzen übrig');
+}
+function update(dt){
+ enemyClock+=dt;invulnerable=Math.max(0,invulnerable-dt);
+ let right=!!(keys.KeyD||keys.ArrowRight),left=!!(keys.KeyA||keys.ArrowLeft),up=!!(keys.KeyW||keys.ArrowUp),down=!!(keys.KeyS||keys.ArrowDown);
+ let dx=Number(right)-Number(left),ds=Number(up)-Number(down),len=Math.hypot(dx,ds);if(len){dx/=len;ds/=len;player.face=Math.atan2(-dx,ds)}
+ if(dash>0){if(!len){dx=-Math.sin(player.face);ds=Math.cos(player.face)}player.vx=dx*15;player.vs=ds*15;dash-=dt}else{let a=Math.min(1,dt*15);player.vx+=(dx*6.2-player.vx)*a;player.vs+=(ds*6.2-player.vs)*a}
+ cool=Math.max(0,cool-dt);jumpBuf=Math.max(0,jumpBuf-dt);coyote=player.ground?.12:Math.max(0,coyote-dt);
+ if(jumpBuf>0&&coyote>0){player.vy=gear.shoes?10.2:9.1;player.ground=false;coyote=0;jumpBuf=0;sound(460,.12,'triangle')}
+ if(knock>0){player.vx=knockX*6;player.vs=knockS*6;knock-=dt}
+ player.x+=player.vx*dt;player.s+=player.vs*dt;let oldY=player.y;if(jet>0){player.vy=5.1;jet=Math.max(0,jet-dt)}else player.vy-=22*dt;player.y+=player.vy*dt;player.ground=false;
+ for(let i=0;i<islands.length;i++){let I=islands[i];if(Math.abs(player.x-I.x)<I.w*.93&&Math.abs(player.s-I.s)<I.l*.94&&oldY>=I.y-.08&&player.y<=I.y&&player.vy<=0){player.y=I.y;player.vy=0;player.ground=true;if(i>checkpoint){checkpoint=i;updateHUD();toast('Insel '+(i+1)+' erreicht');sound(620,.12)}break}}
+ if(invulnerable<=0)for(let e of enemies){
+  let p=rollerPosition(e);
+  if(Math.hypot(player.x-p.x,player.s-p.s)<.72&&Math.abs(player.y+.55-p.y)<.78){hitRoller(p);if(mode!=='playing')return;break}
+ }
+ for(let g of gems){if(!g.taken&&Math.hypot(player.x-g.x,player.s-g.s,player.y+.65-g.y)<.85){g.taken=true;got++;gear.wallet++;gear.pending++;saveGear();gearUI();sound(700+got*65,.19);toast(got===REQUIRED_GEMS?'Portal geöffnet!':'Lichtkristall gesammelt · +1 Guthaben');updateHUD()}}
+ let exit=islands[LAST_ISLAND];if(Math.hypot(player.x-exit.x,player.s-exit.s)<1.25&&Math.abs(player.y-exit.y)<1){if(got>=REQUIRED_GEMS){gear.pending=0;saveGear();sound(880,.35);let final=level===levels.length-1;setOverlay(final?'Himmel bezwungen!':'Pfad geschafft!',final?'Alle Inselpfade sind geschafft. Du kannst erneut starten.':'Der nächste Inselpfad wartet auf dich.',final?'Erneut spielen':'Nächster Pfad','win')}else if(time>portalWarn){toast('Du brauchst '+REQUIRED_GEMS+' Kristalle');portalWarn=time+2.5}}
+ if(player.y< -8){if(loseHeart())respawn();return}
+ let a=1-Math.exp(-dt*5);camX+=(player.x-camX)*a;camS+=(player.s-camS)*a;camY+=(Math.max(player.y,islands[checkpoint].y)-camY)*a;
+}
+function render(){
+ let w=Math.max(1,Math.round(canvas.clientWidth*Math.min(devicePixelRatio,1.8))),h=Math.max(1,Math.round(canvas.clientHeight*Math.min(devicePixelRatio,1.8)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ let eye=[camX*.72+3.1,camY+5.6,-camS+9.4],at=[camX,camY+.45,-camS-2.0];let vp=mm(perspective(Math.PI/3,w/h,.1,160),look(eye,at));gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye);
+ draw(scenery);draw(terrain);
+ for(let g of gems)if(!g.taken){let yy=g.y+Math.sin(time*2.7+g.s)*.12;draw(crystal,model(g.x,yy,-g.s,1,1,1,time*1.6));draw(inner,model(g.x,g.y-1.01,-g.s,.42,.42,.42,time),[.55,.9,.85])}
+ let E=islands[LAST_ISLAND],z=-E.s;draw(portal,model(E.x,E.y+1.45,z));draw(inner,model(E.x,E.y+1.45,z,1.3,1.3,1.3,0),got>=REQUIRED_GEMS?[1,1,1]:[.45,.52,.65]);
+ for(let j=0;j<5;j++){let a=time*1.5+j*Math.PI*2/5;draw(diamond,model(E.x+1.08*Math.cos(a),E.y+1.45+1.08*Math.sin(a),z,.065,.12,.065),got>=REQUIRED_GEMS?[.5,1,.85]:[.3,.5,.5])}
+ for(let i=1;i<=checkpoint;i++){let I=islands[i];draw(cube,model(I.x-I.w+.35,I.y+.1,-I.s,.18,.2,.18),rgb('#86ffe2'))}
+ for(let e of enemies){let p=rollerPosition(e);draw(cube,model(p.x,e.island.y+.012,-p.s,.72,.022,.58),rgb('#807a79'));draw(rollerMesh,mm(model(p.x,p.y,-p.s),spinMatrix(p.spin)))}
+ let I=islands.find(I=>Math.abs(player.s-I.s)<I.l&&Math.abs(player.x-I.x)<I.w);if(I)draw(cube,model(player.x,I.y+.015,-player.s,.65,.025,.5),rgb('#548d83'));
+ if(invulnerable>0&&Math.floor(invulnerable*12)%2===0)return;
+ draw(hero,model(player.x,player.y+(player.ground?Math.abs(Math.sin(time*10))*.025*(Math.hypot(player.vx,player.vs)>1):0),-player.s,1,1,1,player.face));
+ if(gear.shoes)draw(shoesMesh,model(player.x,player.y,-player.s,1,1,1,player.face));
+ if(gear.charges>0||jet>0)draw(packMesh,model(player.x,player.y,-player.s,1,1,1,player.face));
+ if(jet>0){for(let j of [-1,1]){let dx=j*.23*Math.cos(player.face)+.29*Math.sin(player.face),dz=-j*.23*Math.sin(player.face)+.29*Math.cos(player.face);draw(diamond,model(player.x+dx,player.y+.23,-player.s+dz,.10,.27+Math.sin(time*45)*.06,.10),rgb('#80eaff'))}}
+}
+function frame(ms){let dt=Math.min(.035,(ms-last)/1000||.016);last=ms;time+=dt;if(mode==='playing')update(dt);render();requestAnimationFrame(frame)}
+build();requestAnimationFrame(frame);
+</script>
+</body></html>
