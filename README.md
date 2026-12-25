@@ -17,6 +17,17 @@ Ein 3D-Browsergame mit schwebenden Inseln, Kristallshop und rollenden Gegnern.
 
 Auf Touchgeräten erscheinen Bildschirmtasten.
 
+## Handy mit Wischsteuerung
+
+Auf Touchgeräten läuft die Figur im Wischmodus automatisch vorwärts.
+
+- Links oder rechts wischen wechselt die Spur.
+- Nach oben wischen oder antippen springt.
+- Nach unten wischen löst einen Spurt aus oder lässt die Figur schneller fallen.
+- Die Jet-Taste aktiviert eine gekaufte Jetpack-Ladung in der Luft.
+
+Über die Pause oder das Startmenü lässt sich die Steuerung wechseln.
+
 ## Bearbeiten und veröffentlichen
 
 Die gesamte Spielwelt, Grafik und Spiellogik stehen in `index.html`. Die Datei lässt sich im GitHub Editor oder einem lokalen Texteditor bearbeiten.
