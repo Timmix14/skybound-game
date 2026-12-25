@@ -2,6 +2,12 @@
 
 Ein 3D-Browsergame mit schwebenden Inseln, Kristallshop und rollenden Gegnern.
 
+## Spielstände
+
+Skybound speichert automatisch im Browser. Über „Spiel fortsetzen“ im Startmenü geht es vom letzten sicheren Punkt weiter. Gespeichert werden auch Herzen, Kristalle, Guthaben, Sprungschuhe und Jetpack-Ladungen. Ein neues Spiel ersetzt den bisherigen Spielstand.
+
+Die Speicherung gilt für diesen Browser auf diesem Gerät. Sie wird beim Löschen der Browserdaten ebenfalls gelöscht. Zwischen Geräten werden Spielstände nicht synchronisiert.
+
 ## Endloslauf
 
 Der Endloslauf startet standardmäßig. Die Figur rennt automatisch und die Strecke wird laufend erweitert. Die Distanz und dein Rekord stehen rechts unten.

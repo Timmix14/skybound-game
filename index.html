@@ -20,7 +20,7 @@
 <div id="hud"><div class="top"><div class="panel"><div class="brand">SKYBOUND</div><div class="sub" id="world">01 · Morgenriff</div></div><div id="actions"><button class="icon" id="sound" title="Sound umschalten">♪ An</button><button class="icon" id="pause" title="Pause">Ⅱ</button></div></div><div class="bottom"><div class="panel"><div class="stats"><span class="gem">◆</span><span id="count">0 / 5</span></div><div class="small" id="objective">Kristalle sammeln</div></div><div class="panel" id="progress"><div class="small" id="distance">Insel 1 / 9</div><div class="bar"><div class="fill" id="fill"></div></div></div></div></div>
 <div id="toast"></div>
 <div id="jumpCue" hidden></div>
-<div id="overlay"><div class="card"><div class="eyebrow" id="eyebrow">3D · ABENTEUER</div><h1 id="heading">Skybound</h1><p id="description">Laufe so weit du kannst, springe über Lücken und sammle Lichtkristalle.</p><div class="keys" id="keys"><div><kbd>W A S D</kbd> Laufen</div><div><kbd>Leertaste</kbd> Springen</div><div><kbd>Shift</kbd> Spurt</div><div><kbd>Esc</kbd> Pause</div></div><button class="primary" id="start">Spiel starten</button><button class="secondary" id="restart" hidden>Neu starten</button></div></div>
+<div id="overlay"><div class="card"><div class="eyebrow" id="eyebrow">3D · ABENTEUER</div><h1 id="heading">Skybound</h1><p id="description">Laufe so weit du kannst, springe über Lücken und sammle Lichtkristalle.</p><div class="keys" id="keys"><div><kbd>W A S D</kbd> Laufen</div><div><kbd>Leertaste</kbd> Springen</div><div><kbd>Shift</kbd> Spurt</div><div><kbd>Esc</kbd> Pause</div></div><button class="primary" id="resumeRun" hidden>Spiel fortsetzen</button><button class="primary" id="start">Spiel starten</button><button class="secondary" id="restart" hidden>Neu starten</button></div></div>
 <div class="touch" id="touch"><div class="pad"><span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div class="swipehint">Wischen zum Steuern<br>↑ Sprung · ← → Spur<br>↓ Spurt / fallen</div><div class="touchright"><button data-key="Space">Sprung</button><button data-key="ShiftLeft">Spurt</button><button data-key="KeyJ">Jet</button></div></div>
 <div class="shopveil" id="shop" hidden><div class="shopcard" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
 <div class="eyebrow">AUSRÜSTUNG</div><div class="shophead"><h2 id="shopTitle">Kristallshop</h2><span class="wallet">◆ <span id="shopWallet">0</span></span></div>
@@ -44,19 +44,23 @@ function heartsUI(){
  $('hearts').setAttribute('aria-label',lives+' von 3 Herzen');
 }
 heartsUI();
-const SAVE_KEY='skybound.crystalShop.v1', SHOE_PRICE=16, CHARGE_PRICE=3;
+const SAVE_KEY='skybound.crystalShop.v1', RUN_KEY='skybound.run.v1', SHOE_PRICE=16, CHARGE_PRICE=3;
+let savedRun=null,runActive=false,lastRunSave=0;
+try{
+ let r=JSON.parse(localStorage.getItem(RUN_KEY)||'null');
+ if(r&&r.version===1&&Number.isSafeInteger(r.checkpoint)&&r.checkpoint>=0&&Number.isSafeInteger(r.islandCount)&&r.islandCount>=16&&r.islandCount<=50000&&r.checkpoint<r.islandCount&&Array.isArray(r.taken))savedRun=r;
+}catch(e){}
 let gear={wallet:0,shoes:false,charges:0,pending:0};
 try{let saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(saved){
  gear.wallet=Math.floor(Number(saved.wallet)||0);gear.shoes=saved.shoes===true;
  gear.charges=Math.max(0,Math.floor(Number(saved.charges)||0));
  gear.pending=Math.max(0,Math.floor(Number(saved.pending)||0));
- // A reload ends the unfinished round.
- gear.wallet-=gear.pending;gear.pending=0;
+ if(!savedRun){gear.wallet-=gear.pending;gear.pending=0}
 }}catch(e){}
 function saveGear(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(gear))}catch(e){}}
 saveGear();
 function loseRoundCrystals(){
- gear.wallet-=gear.pending;gear.pending=0;saveGear();gearUI();
+ gear.wallet-=gear.pending;gear.pending=0;saveGear();clearRunSave();gearUI();
 }
 function gearUI(){
  $('walletHud').textContent='◆ '+gear.wallet;
@@ -78,8 +82,8 @@ function closeShop(){
  if(mode==='playing')$('touch').classList.add('active');
 }
 $('shopOpen').onclick=openShop;$('shopOpenTitle').onclick=openShop;$('shopClose').onclick=closeShop;
-$('buyShoes').onclick=()=>{if(!gear.shoes&&gear.wallet>=SHOE_PRICE){gear.wallet-=SHOE_PRICE;gear.shoes=true;saveGear();gearUI();sound(780,.2)}};
-$('buyCharge').onclick=()=>{if(gear.wallet>=CHARGE_PRICE){gear.wallet-=CHARGE_PRICE;gear.charges++;saveGear();gearUI();sound(680,.16)}};
+$('buyShoes').onclick=()=>{if(!gear.shoes&&gear.wallet>=SHOE_PRICE){gear.wallet-=SHOE_PRICE;gear.shoes=true;saveGear();saveRun();gearUI();sound(780,.2)}};
+$('buyCharge').onclick=()=>{if(gear.wallet>=CHARGE_PRICE){gear.wallet-=CHARGE_PRICE;gear.charges++;saveGear();saveRun();gearUI();sound(680,.16)}};
 gearUI();
 let jetHint=document.createElement('div');jetHint.innerHTML='<kbd>J</kbd> Jetpack · <kbd>B</kbd> Shop';$('keys').appendChild(jetHint);
 let swipeMode=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -91,9 +95,48 @@ let desktopHints=$('keys').innerHTML;
 addButton($('start').parentElement,'swipeToggle','','secondary');
 addButton($('start').parentElement,'gameModeToggle','','secondary');
 addButton($('start').parentElement,'bankRun','Lauf beenden und Kristalle behalten','secondary').hidden=true;
+let resumeButton=$('resumeRun');
+function refreshResume(){
+ resumeButton.hidden=!savedRun;
+ $('start').textContent=savedRun?'Neues Spiel starten':'Spiel starten';
+ if(savedRun)$('description').textContent='Dein letzter Spielstand ist gespeichert. Ein neues Spiel ersetzt ihn und zieht offene Kristalle ab.';
+}
+function clearRunSave(){
+ runActive=false;savedRun=null;
+ try{localStorage.removeItem(RUN_KEY)}catch(e){}
+ resumeButton.hidden=true;
+}
+function saveRun(){
+ if(!runActive||!player||!islands[checkpoint])return;
+ let I=islands[checkpoint],safe=player.ground&&Math.abs(player.s-I.s)<I.l*.94&&Math.abs(player.x-I.x)<I.w*.93;
+ let pos=safe?{x:player.x,s:player.s,y:I.y}:{x:I.x,s:I.s,y:I.y};
+ let r={version:1,endless:endlessMode,level,checkpoint,islandCount:islands.length,
+  position:pos,lives:Math.max(1,lives),got,enemyClock,taken:gems.filter(g=>g.taken).map(g=>g.s)};
+ try{localStorage.setItem(RUN_KEY,JSON.stringify(r));savedRun=r;lastRunSave=time}catch(e){}
+}
+function restoreRun(){
+ let r=savedRun;if(!r)return;
+ endlessMode=r.endless===true;level=Number.isInteger(r.level)&&r.level>=0&&r.level<levels.length?r.level:0;
+ syncControls();build();
+ if(endlessMode)while(islands.length<r.islandCount)extendEndless();
+ checkpoint=Math.min(r.checkpoint,islands.length-1);let I=islands[checkpoint],p=r.position||{};
+ let x=Number(p.x),s=Number(p.s);
+ if(!Number.isFinite(x)||!Number.isFinite(s)||Math.abs(x-I.x)>=I.w*.93||Math.abs(s-I.s)>=I.l*.94){x=I.x;s=I.s}
+ Object.assign(player,{x,s,y:I.y,vx:0,vs:0,vy:0,ground:true});
+ camX=x;camS=s;camY=I.y;lives=Math.max(1,Math.min(3,Number(r.lives)||1));got=Math.max(0,Number(r.got)||0);
+ enemyClock=Math.max(0,Number(r.enemyClock)||0);let taken=new Set(r.taken);
+ for(let g of gems)g.taken=taken.has(g.s);
+ if(endlessMode){
+  gems=gems.filter(g=>g.s>s-45);enemies=enemies.filter(e=>e.island.s>s-45);
+  while(extraTerrain.length&&extraTerrain[0].end<s-65)gl.deleteBuffer(extraTerrain.shift().mesh.b);
+ }
+ lane=0;laneOffset=autoRun()?Math.max(-.85,Math.min(.85,x-pathCenter(s))):0;
+ invulnerable=2.2;runDelay=1;heartsUI();updateHUD();play();toast('Spielstand geladen');
+}
+resumeButton.onclick=restoreRun;
 $('bankRun').onclick=()=>{
  if(mode!=='pause'||!endlessMode)return;
- gear.pending=0;saveGear();saveRecord();
+ gear.pending=0;saveGear();saveRecord();clearRunSave();
  setOverlay('Lauf beendet','Deine gesammelten Kristalle bleiben auf dem Konto. Rekord '+bestDistance+' m.','Neuer Lauf','bank');
 };
 function syncControls(){
@@ -110,7 +153,8 @@ $('swipeToggle').onclick=()=>{
  syncControls();
 };
 $('gameModeToggle').onclick=()=>{
- loseRoundCrystals();endlessMode=!endlessMode;level=0;build();
+ if(runActive){saveRun();runActive=false}
+ endlessMode=!endlessMode;level=0;build();
  setOverlay('Skybound',endlessMode?'Laufe so weit du kannst und sammle Kristalle.':'Erkunde die Inselpfade und erreiche die Portale.','Spiel starten','title');
  syncControls();
 };
@@ -254,11 +298,16 @@ function updateRunScore(){
 }
 function saveRecord(){try{localStorage.setItem('skybound.bestDistance',String(bestDistance))}catch(e){}}
 function respawn(){let I=islands[checkpoint];Object.assign(player,{x:I.x,s:I.s,y:I.y+.05,vx:0,vs:0,vy:0,ground:false});dash=0;jet=0;knock=0;coyote=0;jumpBuf=0;jumpRequest=0;lane=0;laneOffset=0;runDelay=1;invulnerable=2.2;camX=I.x;camS=I.s;camY=I.y;sound(220,.18);toast('Herz verloren · '+lives+' übrig · 2 Sekunden Schutz')}
-function setOverlay(title,desc,button,kind){mode=kind;$('heading').textContent=title;$('description').textContent=desc;$('start').textContent=button;$('eyebrow').textContent=kind==='pause'?'SPIEL PAUSIERT':kind==='win'?'PFAD GESCHAFFT':kind==='lose'||kind==='retry'||kind==='bank'?'RUNDE BEENDET':'ABENTEUER';$('keys').hidden=kind!=='title';$('keys').style.display=kind==='title'?'grid':'none';$('restart').hidden=kind!=='pause';$('bankRun').hidden=!(kind==='pause'&&endlessMode);$('jumpCue').hidden=true;$('overlay').hidden=false;$('touch').classList.remove('active');keys={};gesture=null}
-function play(){mode='playing';$('overlay').hidden=true;$('touch').classList.add('active');keys={};sound(520,.09)}
-$('start').onclick=()=>{if(mode==='win'){if(level<levels.length-1)level++;else level=0;build()}else if(mode==='lose'||mode==='bank')build();else if(mode==='retry'){loseRoundCrystals();build()}play()};
-$('restart').onclick=()=>{loseRoundCrystals();build();play()};
-function pause(){if(mode==='playing')setOverlay('Pause','Dein Fortschritt bleibt für diese Runde erhalten.','Weiterspielen','pause');else if(mode==='pause')play()}
+function setOverlay(title,desc,button,kind){mode=kind;$('heading').textContent=title;$('description').textContent=desc;$('start').textContent=button;$('eyebrow').textContent=kind==='pause'?'SPIEL PAUSIERT':kind==='win'?'PFAD GESCHAFFT':kind==='lose'||kind==='retry'||kind==='bank'?'RUNDE BEENDET':'ABENTEUER';$('keys').hidden=kind!=='title';$('keys').style.display=kind==='title'?'grid':'none';$('restart').hidden=kind!=='pause';$('bankRun').hidden=!(kind==='pause'&&endlessMode);resumeButton.hidden=kind!=='title'||!savedRun;if(kind==='title')refreshResume();$('jumpCue').hidden=true;$('overlay').hidden=false;$('touch').classList.remove('active');keys={};gesture=null}
+function play(){mode='playing';runActive=true;$('overlay').hidden=true;$('touch').classList.add('active');keys={};sound(520,.09);saveRun()}
+$('start').onclick=()=>{
+ if(mode==='title'&&savedRun){loseRoundCrystals();clearRunSave();build()}
+ else if(mode==='win'){if(level<levels.length-1)level++;else level=0;build()}
+ else if(mode==='lose'||mode==='bank')build();
+ else if(mode==='retry'){loseRoundCrystals();clearRunSave();build()}play()
+};
+$('restart').onclick=()=>{loseRoundCrystals();clearRunSave();build();play()};
+function pause(){if(mode==='playing'){saveRun();setOverlay('Pause','Dein Spielstand wird auf diesem Gerät gespeichert.','Weiterspielen','pause')}else if(mode==='pause')play()}
 $('pause').onclick=pause;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♪ Aus':'♪ An';if(!muted)sound(600)};
 const valid=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyJ'];
 function keyDown(k){if(mode!=='playing')return;
@@ -280,6 +329,11 @@ window.addEventListener('keydown',e=>{
  if(mode==='playing'&&valid.includes(e.code)){e.preventDefault();if(!e.repeat)keyDown(e.code)}
 });
 window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={};if(mode==='playing')pause()});
+window.addEventListener('pagehide',saveRun);
+window.addEventListener('beforeunload',saveRun);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){saveRun();if(mode==='playing')pause()}
+});
 document.querySelectorAll('[data-key]').forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);keyDown(el.dataset.key)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>keys[el.dataset.key]=false)});
 function rollerPosition(e){
  let I=e.island,dx=Math.sin(enemyClock*e.speed+e.phase)*(I.w-.65);
@@ -350,8 +404,8 @@ function update(dt){
   let p=rollerPosition(e);
   if(Math.hypot(player.x-p.x,player.s-p.s)<.72&&Math.abs(player.y+.55-p.y)<.78){hitRoller(p);if(mode!=='playing')return;break}
  }
- for(let g of gems){if(!g.taken&&Math.hypot(player.x-g.x,player.s-g.s,player.y+.65-g.y)<.85){g.taken=true;got++;gear.wallet++;gear.pending++;saveGear();gearUI();sound(700+got*65,.19);toast(!endlessMode&&got===REQUIRED_GEMS?'Portal geöffnet!':'Lichtkristall gesammelt · +1 Guthaben');updateHUD()}}
- let exit=islands[LAST_ISLAND];if(!endlessMode&&Math.hypot(player.x-exit.x,player.s-exit.s)<1.25&&Math.abs(player.y-exit.y)<1){if(got>=REQUIRED_GEMS){gear.pending=0;saveGear();sound(880,.35);let final=level===levels.length-1;setOverlay(final?'Himmel bezwungen!':'Pfad geschafft!',final?'Alle Inselpfade sind geschafft. Du kannst erneut starten.':'Der nächste Inselpfad wartet auf dich.',final?'Erneut spielen':'Nächster Pfad','win')}else if(swipeMode){setOverlay('Noch Kristalle sammeln','Für das Portal brauchst du '+REQUIRED_GEMS+' Kristalle. Starte den Pfad erneut und bleibe öfter in der Mitte.','Pfad neu starten','retry')}else if(time>portalWarn){toast('Du brauchst '+REQUIRED_GEMS+' Kristalle');portalWarn=time+2.5}}
+ for(let g of gems){if(!g.taken&&Math.hypot(player.x-g.x,player.s-g.s,player.y+.65-g.y)<.85){g.taken=true;got++;gear.wallet++;gear.pending++;saveGear();saveRun();gearUI();sound(700+got*65,.19);toast(!endlessMode&&got===REQUIRED_GEMS?'Portal geöffnet!':'Lichtkristall gesammelt · +1 Guthaben');updateHUD()}}
+ let exit=islands[LAST_ISLAND];if(!endlessMode&&Math.hypot(player.x-exit.x,player.s-exit.s)<1.25&&Math.abs(player.y-exit.y)<1){if(got>=REQUIRED_GEMS){gear.pending=0;saveGear();clearRunSave();sound(880,.35);let final=level===levels.length-1;setOverlay(final?'Himmel bezwungen!':'Pfad geschafft!',final?'Alle Inselpfade sind geschafft. Du kannst erneut starten.':'Der nächste Inselpfad wartet auf dich.',final?'Erneut spielen':'Nächster Pfad','win')}else if(swipeMode){setOverlay('Noch Kristalle sammeln','Für das Portal brauchst du '+REQUIRED_GEMS+' Kristalle. Starte den Pfad erneut und bleibe öfter in der Mitte.','Pfad neu starten','retry')}else if(time>portalWarn){toast('Du brauchst '+REQUIRED_GEMS+' Kristalle');portalWarn=time+2.5}}
  if(player.y< -8){if(loseHeart())respawn();return}
  let cue=$('jumpCue'),I=islands[checkpoint],remaining=I.s+I.l*.82-player.s;
  cue.hidden=!(autoRun()&&player.ground&&remaining>0&&remaining<2.8);
@@ -377,7 +431,7 @@ function render(){
  if(gear.charges>0||jet>0)draw(packMesh,model(player.x,player.y,-player.s,1,1,1,player.face));
  if(jet>0){for(let j of [-1,1]){let dx=j*.23*Math.cos(player.face)+.29*Math.sin(player.face),dz=-j*.23*Math.sin(player.face)+.29*Math.cos(player.face);draw(diamond,model(player.x+dx,player.y+.23,-player.s+dz,.10,.27+Math.sin(time*45)*.06,.10),rgb('#80eaff'))}}
 }
-function frame(ms){let dt=Math.min(.035,(ms-last)/1000||.016);last=ms;time+=dt;if(mode==='playing')update(dt);render();requestAnimationFrame(frame)}
-build();requestAnimationFrame(frame);
+function frame(ms){let dt=Math.min(.035,(ms-last)/1000||.016);last=ms;time+=dt;if(mode==='playing'){update(dt);if(mode==='playing'&&time-lastRunSave>2)saveRun()}render();requestAnimationFrame(frame)}
+build();refreshResume();requestAnimationFrame(frame);
 </script>
 </body></html>
