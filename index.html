@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Skybound · Inselpfad</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Skyglimaro · Inselpfad</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#85c9e6;font-family:system-ui,-apple-system,sans-serif;color:#f5fbff}canvas{display:block;width:100%;height:100%;outline:none;background:linear-gradient(#172d59 0%,#548eb5 40%,#a7dce5 72%,#e0eaca 100%)}button{font:inherit;cursor:pointer;color:inherit}#hud{position:absolute;inset:0;pointer-events:none;padding:22px;display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 2px 8px #18314b88}.top,.bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:900;letter-spacing:.18em;font-size:15px}.sub{font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.8;margin-top:3px}.panel{background:#102b48a8;border:1px solid #d5faff44;border-radius:16px;padding:12px 16px;backdrop-filter:blur(12px)}.stats{display:flex;gap:14px;align-items:center;font-weight:750}.gem{color:#7ef9ed}.bar{height:5px;border-radius:8px;background:#d8f8ff38;overflow:hidden;margin-top:8px}.fill{height:100%;background:#76f6df;border-radius:8px;width:0%}#progress{width:180px}.small{font-size:12px;opacity:.85}#actions{pointer-events:auto;display:flex;gap:8px}.icon{border:1px solid #d5faff55;background:#102b48a8;border-radius:12px;padding:9px 13px;font-weight:700}.bottom{align-items:flex-end}#toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#102b48db;border:1px solid #b9fff177;border-radius:30px;padding:10px 20px;font-weight:700;opacity:0;transition:opacity .2s;white-space:nowrap}#overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#112747a8,#17365033);padding:20px}#overlay[hidden]{display:none}.card{width:min(510px,100%);border:1px solid #d1f6ff66;border-radius:27px;background:linear-gradient(145deg,#132c49ed,#1b4557e8);padding:clamp(24px,5vw,42px);box-shadow:0 24px 80px #09233755;backdrop-filter:blur(20px)}.eyebrow{font-weight:800;letter-spacing:.22em;font-size:11px;color:#8ef8dd}h1{font-size:clamp(42px,8vw,72px);line-height:1;margin:12px 0 8px;letter-spacing:-.065em}h2{font-size:34px;margin:12px 0}p{line-height:1.55;color:#d4e7ef;margin:12px 0 20px}.keys{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:13px;margin:20px 0 24px;color:#d3e6ee}kbd{display:inline-block;background:#ffffff20;border:1px solid #ffffff3b;border-radius:5px;padding:3px 6px;font:700 11px system-ui;margin-right:4px}.primary{border:0;border-radius:13px;background:#82f4d5;color:#103a40;font-weight:850;padding:14px 22px;width:100%;font-size:16px}.secondary{border:1px solid #ffffff44;background:transparent;border-radius:13px;padding:11px 20px;width:100%;margin-top:9px}.touch{display:none;position:absolute;bottom:15px;left:15px;right:15px;justify-content:space-between;align-items:flex-end;pointer-events:none}.pad,.touchright{display:grid;gap:5px;pointer-events:auto}.pad{grid-template-columns:repeat(3,46px)}.touch button{width:46px;height:46px;border:1px solid #c5f7ff77;background:#143953a8;border-radius:13px;font-weight:800;touch-action:none}.touchright{grid-template-columns:repeat(2,56px)}.touchright button{width:56px;height:56px;font-size:12px}#error{position:absolute;inset:0;display:grid;place-items:center;background:#142d46;padding:30px;text-align:center}#error[hidden]{display:none}@media(pointer:coarse){.touch.active{display:flex}#hint{display:none}#hud{padding:12px}.panel{padding:8px 10px}#progress{width:110px}}@media(max-width:550px){#hud{padding:12px}.stats{gap:7px}.brand{font-size:12px}.bottom .panel{font-size:11px}#progress{width:110px}}
 .hearts{display:flex;gap:4px;font-size:23px;line-height:1.2;color:#ff7187;margin-bottom:6px}.hearts .empty{color:#738b9b}.shopveil{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#10233bc9;padding:16px;backdrop-filter:blur(8px)}.shopveil[hidden]{display:none}.shopcard{width:min(510px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#17334e,#235062);border:1px solid #b5f6e966;border-radius:24px;padding:clamp(20px,4vw,32px);box-shadow:0 20px 70px #10263d88}.shopitem{border:1px solid #c1eaff38;background:#ffffff0b;border-radius:15px;padding:14px;margin:12px 0;display:flex;align-items:center;gap:12px}.shopitem .info{flex:1}.shopitem strong{font-size:17px}.shopitem p{font-size:13px;margin:4px 0 0}.buy{border:0;border-radius:10px;background:#82f4d5;color:#103a40;font-weight:800;padding:10px;white-space:nowrap}.buy:disabled{opacity:.48;cursor:default}.shophead{display:flex;justify-content:space-between;align-items:center;gap:8px}.shophead h2{margin:8px 0}.wallet{color:#8ef8dd;font-weight:800}.shopnote{font-size:12px;margin:8px 0;color:#d4e7ef}#shopOpenTitle{margin-top:9px}#toast{pointer-events:none;z-index:2}#overlay{z-index:3}.touchright{grid-template-columns:repeat(3,52px)}.touchright button{width:52px;height:52px}#actions .icon{padding:9px 10px}
@@ -17,10 +17,10 @@
 </style></head>
 <body>
 <canvas id="scene" aria-label="Dreidimensionale Spielwelt"></canvas>
-<div id="hud"><div class="top"><div class="panel"><div class="brand">SKYBOUND</div><div class="sub" id="world">01 · Morgenriff</div></div><div id="actions"><button class="icon" id="sound" title="Sound umschalten">♪ An</button><button class="icon" id="pause" title="Pause">Ⅱ</button></div></div><div class="bottom"><div class="panel"><div class="stats"><span class="gem">◆</span><span id="count">0 / 5</span></div><div class="small" id="objective">Kristalle sammeln</div></div><div class="panel" id="progress"><div class="small" id="distance">Insel 1 / 9</div><div class="bar"><div class="fill" id="fill"></div></div></div></div></div>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">SKYGLIMARO</div><div class="sub" id="world">01 · Morgenriff</div></div><div id="actions"><button class="icon" id="sound" title="Sound umschalten">♪ An</button><button class="icon" id="pause" title="Pause">Ⅱ</button></div></div><div class="bottom"><div class="panel"><div class="stats"><span class="gem">◆</span><span id="count">0 / 5</span></div><div class="small" id="objective">Kristalle sammeln</div></div><div class="panel" id="progress"><div class="small" id="distance">Insel 1 / 9</div><div class="bar"><div class="fill" id="fill"></div></div></div></div></div>
 <div id="toast"></div>
 <div id="jumpCue" hidden></div>
-<div id="overlay"><div class="card"><div class="eyebrow" id="eyebrow">3D · ABENTEUER</div><h1 id="heading">Skybound</h1><p id="description">Laufe so weit du kannst, springe über Lücken und sammle Lichtkristalle.</p><div class="keys" id="keys"><div><kbd>W A S D</kbd> Laufen</div><div><kbd>Leertaste</kbd> Springen</div><div><kbd>Shift</kbd> Spurt</div><div><kbd>Esc</kbd> Pause</div></div><button class="primary" id="resumeRun" hidden>Spiel fortsetzen</button><button class="primary" id="start">Spiel starten</button><button class="secondary" id="restart" hidden>Neu starten</button></div></div>
+<div id="overlay"><div class="card"><div class="eyebrow" id="eyebrow">3D · ABENTEUER</div><h1 id="heading">Skyglimaro</h1><p id="description">Laufe so weit du kannst, springe über Lücken und sammle Lichtkristalle.</p><div class="keys" id="keys"><div><kbd>W A S D</kbd> Laufen</div><div><kbd>Leertaste</kbd> Springen</div><div><kbd>Shift</kbd> Spurt</div><div><kbd>Esc</kbd> Pause</div></div><button class="primary" id="resumeRun" hidden>Spiel fortsetzen</button><button class="primary" id="start">Spiel starten</button><button class="secondary" id="restart" hidden>Neu starten</button></div></div>
 <div class="touch" id="touch"><div class="pad"><span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div class="swipehint">Wischen zum Steuern<br>↑ Sprung · ← → Spur<br>↓ Spurt / fallen</div><div class="touchright"><button data-key="Space">Sprung</button><button data-key="ShiftLeft">Spurt</button><button data-key="KeyJ">Jet</button></div></div>
 <div class="shopveil" id="shop" hidden><div class="shopcard" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
 <div class="eyebrow">AUSRÜSTUNG</div><div class="shophead"><h2 id="shopTitle">Kristallshop</h2><span class="wallet">◆ <span id="shopWallet">0</span></span></div>
@@ -95,6 +95,34 @@ let desktopHints=$('keys').innerHTML;
 addButton($('start').parentElement,'swipeToggle','','secondary');
 addButton($('start').parentElement,'gameModeToggle','','secondary');
 addButton($('start').parentElement,'bankRun','Lauf beenden und Kristalle behalten','secondary').hidden=true;
+
+// Transfer only Skyglimaro game data between the old and new addresses.
+const transferKeys=[SAVE_KEY,RUN_KEY,'skybound.bestDistance'];
+const exportButton=addButton($('start').parentElement,'exportSave','Spielstand exportieren','secondary');
+const importButton=addButton($('start').parentElement,'importSave','Spielstand importieren','secondary');
+const importFile=document.createElement('input');importFile.type='file';importFile.accept='.json,application/json';importFile.hidden=true;document.body.appendChild(importFile);
+exportButton.onclick=()=>{
+ let data={format:'skyglimaro-save-v1',values:{}};
+ for(let k of transferKeys){let v=localStorage.getItem(k);if(v!==null)data.values[k]=v}
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='skyglimaro-spielstand.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+importButton.onclick=()=>importFile.click();
+importFile.onchange=async()=>{
+ let file=importFile.files[0];if(!file)return;
+ try{
+  if(file.size>5000000)throw Error();
+  let data=JSON.parse(await file.text());if(data.format!=='skyglimaro-save-v1'||!data.values||typeof data.values!=='object')throw Error();
+  let vals={};for(let k of transferKeys){if(typeof data.values[k]==='string')vals[k]=data.values[k]}
+  if(!Object.keys(vals).length)throw Error();
+  if(vals[RUN_KEY]){let r=JSON.parse(vals[RUN_KEY]);if(!r||r.version!==1||!Number.isSafeInteger(r.checkpoint)||r.checkpoint<0||!Number.isSafeInteger(r.islandCount)||r.islandCount<16||r.islandCount>50000||r.checkpoint>=r.islandCount||!Array.isArray(r.taken))throw Error()}
+  if(vals[SAVE_KEY]){let g=JSON.parse(vals[SAVE_KEY]);if(!g||!Number.isFinite(g.wallet)||!Number.isFinite(g.charges)||!Number.isFinite(g.pending))throw Error()}
+  if(vals['skybound.bestDistance']&&!Number.isFinite(Number(vals['skybound.bestDistance'])))throw Error();
+  if(!confirm('Den aktuellen Spielstand und die Kristalle durch diese Datei ersetzen?'))return;
+  for(let k of transferKeys){if(k in vals)localStorage.setItem(k,vals[k]);else localStorage.removeItem(k)}
+  location.reload();
+ }catch(e){alert('Diese Spielstand-Datei konnte nicht gelesen werden.')}finally{importFile.value=''}
+};
 let resumeButton=$('resumeRun');
 function refreshResume(){
  resumeButton.hidden=!savedRun;
@@ -155,7 +183,7 @@ $('swipeToggle').onclick=()=>{
 $('gameModeToggle').onclick=()=>{
  if(runActive){saveRun();runActive=false}
  endlessMode=!endlessMode;level=0;build();
- setOverlay('Skybound',endlessMode?'Laufe so weit du kannst und sammle Kristalle.':'Erkunde die Inselpfade und erreiche die Portale.','Spiel starten','title');
+ setOverlay('Skyglimaro',endlessMode?'Laufe so weit du kannst und sammle Kristalle.':'Erkunde die Inselpfade und erreiche die Portale.','Spiel starten','title');
  syncControls();
 };
 syncControls();
